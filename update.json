@@ -1,0 +1,7 @@
+{
+  "versionCode": 13,
+  "versionName": "13.1",
+  "forceUpdate": false,
+  "apkUrl": "https://www.mediafire.com/file/thacz5o7tj4ljr5/XVEON+Tunnel+Pro_13.1.apk/file",
+  "changelog": "- New: RAM Saver\n- Auto Reconnect: Unlimited\n- QR Scanner improved\n- Battery optimization\n- Reconnect fix\n- Default profile list enabled\n- New: Eye icon (Hide Settings)\n- Alphabetic UUID support\n- New: TPROXY mode (Root Only)\n- New: Command Reconnect (Digital Assistant)\n- New: Reverse Proxy\n- SlowDNS: IPv4 UDP socket stability\n- Payload improvements\n- slowdns-linux-amd64\n- New: Wakeup Booster\n- SSH and SlowDNS session stability"
+}
