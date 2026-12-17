@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "14.1",
+  "versionCode": 15,
+  "versionName": "15.1",
   "forceUpdate": false,
-  "apkUrl": "https://www.mediafire.com/file/5o7oftqiyw2duga/XVEON+Tunnel+Pro_14.1.apk/file",
-  "changelog": "- JSch Fix (stable)\n- Custom sound connection\n- Log improvements\n- new layout\n- new: per-mode layout\n- new: auto default dns\n- new: handshake test\n- RAM Saver improvements\n- Routing settings Fixed\n- profile switching when vpn is active\n- UI upgrades\n- obfuscate logs\n- slowdns advanced update"
+  "apkUrl": "https://www.mediafire.com/file/hveqnu5unvk2630/XVEON+Tunnel+Pro_15.1.apk/file",
+  "changelog": "- new: H2 and XHTTP transport engines\n- Add pure-Kotlin mux.cool session layer\n- new: Auto IP Rotator\n- new: Xray Mux Advanced\n- new: CPU Wakelock Advanced\n- new: FakeDNS Advanced\n- RAM Saver guard\n- new: profile tag\n- new: remove duplicate profiles\n- Change ping (TCP-> HTTP)\n- new: sniff override\n- new: double vpn (multi-hop)\n- new: grid layout\n- new: data usage\n- remove: wakeup booster\n- remove: hevsocks5tunnel\n- new: subscription URL advanced \n- new: anti-dpi direct mode\n- expands slowdns qtype options"
 }
