@@ -1,110 +1,131 @@
 # Privacy Policy for XVEON Tunnel Pro
 
-Effective Date: December 8, 2026  
+Effective Date: December 16, 2026  
 Application Name: XVEON Tunnel Pro  
-Package ID: com.xveon.tunnelpro
+Package ID: `com.xveon.tunnelpro` (v15.1 / versionCode 15)  
 
-This Privacy Policy explains how XVEON Tunnel Pro ("the App", "we", "our", or "us") handles information when you use the Android application. We are committed to protecting your privacy and building a transparent, lightweight, localfirst network tunneling tool.
+This Privacy Policy explains clearly and transparently what data **XVEON Tunnel Pro** ("the App", "we", "our", or "us") processes on your device, how that data is stored or encrypted, and every situation in which the App initiates an external network connection.
 
+---
 
-## 1. Summary
+## 1. Core Privacy Commitments
 
- No Accounts Required: You do not need to create an account, log in, or provide your name, email address, phone number, or personal details to use the App.
- No Analytics, Ads, or Tracking SDKs: XVEON Tunnel Pro does not include advertising networks, thirdparty analytics, crashreporting telemetry, or behavioral tracking SDKs.
- No DeveloperOperated VPN Servers: The App is a client utility. You supply your own server configurations, SSH/OpenVPN/Xray/SlowDNS credentials, and DNS resolvers. Your network traffic is routed directly between your device and the endpoints you configure.
- LocalFirst Storage: Profiles, credentials, and preferences are stored strictly on your device, with Android cloud autobackup explicitly disabled (allowBackup="false").
+- **No Accounts or Personal Registration:** The App requires no sign-up, login, email address, phone number, or personal profile.
+- **No Ads, Analytics, or Telemetry SDKs:** XVEON Tunnel Pro contains **zero** advertising networks, crash reporters, behavioral trackers, Firebase SDKs, or Google Play Services dependencies (`dependenciesInfo` is also excluded from APK builds).
+- **No Developer-Operated VPN Servers:** XVEON Tunnel Pro is strictly a client utility. You supply your own SSH, SlowDNS, UDP Custom, OpenVPN, Xray, proxy, or DNS server details (or use serverless **Anti-DPI Direct** mode directly against destination hosts).
+- **No Automatic Cloud Backup:** `android:allowBackup="false"` is set in `AndroidManifest.xml` so Android and Google Drive do not automatically back up or sync your profiles, keys, or settings.
 
+---
 
+## 2. Information Processed & Stored on Your Device
 
-## 2. Information Processed on Your Device
+### 2.1 Network Traffic (`VpnService`, Proxy-Only, Root TPROXY, Anti-DPI Direct & ShareNet)
+When you connect:
+- **VPN Mode (`VpnService`):** Captures device or per-app traffic on a local Android TUN interface and forwards it to your configured tunnel endpoints.
+- **Proxy-Only Mode:** Listens locally (`127.0.0.1` or `0.0.0.0` if LAN sharing is selected) as a local HTTP `CONNECT` / SOCKS5 proxy without creating a TUN interface.
+- **TPROXY (Root):** Executes local root (`su`) `iptables` rules only when explicitly chosen by you to redirect traffic to the local transparent proxy port.
+- **Anti-DPI Direct Mode:** Connects directly from your device to destination hosts without a remote VPN server, splitting TLS ClientHello or HTTP headers locally to bypass deep packet inspection.
+- **ShareNet:** Exposes a local HTTP/SOCKS5 proxy or root `iptables` NAT forwarder on your hotspot/LAN interface only while enabled by you.
 
-### 2.1 VPN and Network Traffic (VpnService)
-When you start a connection, XVEON Tunnel Pro uses the Android VpnService API (or optional userselected ProxyOnly / Root TPROXY modes) to intercept and forward network traffic through your configured tunnel protocols (SSH, SlowDNS / DNSTT, UDP Custom, OpenVPN, Xray, or HTTP/SOCKS proxy).
- We do not inspect, log, collect, or transmit your browsing history, DNS queries, or payload contents to any developer server.
- Network data flows solely between your device and the remote server(s), proxy endpoints, or DNS resolvers (including DNSoverHTTPS / DNSoverTLS endpoints) that you choose.
+We do **not** intercept, collect, log, or send your browsing history, DNS queries, or traffic payloads to any developer server. If **FakeDNS**, **Routing Rules**, or **Sniff Override** (TLS SNI, HTTP `Host`, QUIC Initial SNI) are enabled, all packet inspection and synthetic IP (`198.18.0.0/15`) resolution happen exclusively in temporary RAM on your device.
 
-### 2.2 Tunnel Profiles, Credentials, and Preferences
-Configuration data you enter or import—such as server hostnames, ports, usernames, passwords, SSH private keys/passphrases, OpenVPN configs, Xray URIs, subscription URLs, and app preferences—is stored privately on your device inside the App's internal storage.
- Sensitive credentials (such as passwords, private key passphrases, and creatorlocked configuration values) are encrypted at rest using AES256GCM backed by the Android Keystore (on Android 6.0 and above).
- Android's automatic cloud/ADB backup feature is disabled (android:allowBackup="false"), preventing your private configurations from being synced automatically to Google Drive or external backups.
+### 2.2 Tunnel Profiles, Credentials & Honest Encryption Details
+Profiles, Xray/SlowDNS/SSH/OVPN/UDP settings, subscription URLs, and preferences are stored privately in the App's internal storage (`SharedPreferences` / `MultiProcessPrefs`).
+- **Sensitive Fields Protected at Rest:** Passwords, SSH private keys/passphrases, Proxy-Only auth passwords, and creator-locked profile fields are encrypted before saving.
+- **Android 6.0+ (API 23+):** Uses envelope encryption—a random 256-bit AES Data Encryption Key (DEK) protected with **Android KeyStore (`AES/GCM/NoPadding`)**.
+- **Android 5.0–5.1 (API 21–22) & Hardware KeyStore Fallback (Transparent Disclosure):** Because Android KeyStore AES-GCM key wrapping requires API 23+, on Android 5.x—or if an OEM device KeyStore provider fails—the App falls back to a locally derived SHA-256 AES-GCM key (or Base64-prefixed encoding if cipher initialization fails on the device).
+- **Trusted SSH Host Keys (`trustedHostKeyFingerprint`):** When you approve an SSH server's SHA-256 fingerprint, it is saved locally to detect host key changes on future connections.
 
-### 2.3 Diagnostic Connection Logs
-While running, the App displays connection status and diagnostic logs in an ondevice terminal view to help troubleshoot handshakes and network resets.
- Logs reside in temporary memory on your device and are never uploaded automatically.
- Builtin privacy masking ("Hide Config in Log" and creator locks) redacts hostnames, IP addresses, ports, usernames, host key fingerprints, and payloads when enabled.
- Logs can be cleared manually at any time or automatically trimmed via Log Auto Clear.
+### 2.3 Local Data Files (`filesDir`)
+Depending on the features you enable, the App may create the following private internal files on your device:
+- **Data Usage Statistics (`xveon_data_usage_v1.json` & `.lock`):** When **Data Usage** is enabled, cumulative RX/TX byte counts and durations for **Session**, **Today**, and **All-Time** (broken down by Mobile Data, Wi-Fi, and Other) are stored locally. Resetting stats or disabling/clearing app data removes these totals.
+- **Custom Connection Sounds (`xveon_snd_on.bin` & `xveon_snd_off.bin`):** When you pick custom audio files for connect/disconnect alerts, copies (up to 5 MB each) are saved internally so playback continues reliably without retaining broad media permissions.
 
-### 2.4 Installed Applications List (PerApp Proxy / App Filter)
-If you use the PerApp VPN Filter feature, the App queries the list of launchercapable applications installed on your device solely to let you select which apps bypass or use the VPN tunnel.
- This list is processed strictly ondevice in real time and is never stored externally or transmitted off your device.
+### 2.4 Diagnostic Connection Logs
+Diagnostic logs (`VpnLogger`) exist **only in device RAM** (trimmed automatically to 200 lines when Log Auto Clear is enabled) and are discarded when the service/app closes. Logs are never written to disk automatically or uploaded.
+- Enabling **Hide Config in Log** (or importing a creator-locked config) redacts hostnames, IPs, ports, usernames, host key fingerprints, and payloads from the on-screen log. Logs leave memory only if you manually tap **Copy**.
 
-### 2.5 Camera Access (QR Code Scanner)
-If you choose to import a configuration via QR code, the App requests the optional CAMERA permission.
- Camera frames are decoded entirely ondevice in memory to read configuration QR codes.
- No photos, videos, or facial/biometric data are saved, recorded, or transmitted.
+### 2.5 Installed Applications List (Per-App Filter & Shizuku Detection)
+If you open **Per-app proxy**, the App queries launcher-capable installed packages (`ACTION_MAIN` / `CATEGORY_LAUNCHER`) strictly in memory to render your Include/Exclude selection list. It also queries `moe.shizuku.privileged.api` and `VOICE_CONTROL_AIRPLANE_MODE` intent support locally to show availability status for Command Reconnect / IP Hunter. No app list is ever saved externally or transmitted.
 
-### 2.6 File Import, Export, Backups, and Custom Sounds
-When you explicitly choose to import or export configuration files (.xveon, .xvn), full backups (.xveonbak), or custom connection sound files, the App accesses only the specific files or URIs you select through Android's system file picker or share intents.
- Full backups (.xveonbak) support optional userpasswordprotected AES256GCM + PBKDF2HMACSHA256 encryption.
- The App does not request broad external storage permissions to scan your device files.
+### 2.6 Camera Access (`CAMERA`, Optional)
+Requested only when you tap the QR Scanner button. Camera preview frames are decoded into configuration URIs entirely in memory on-device; no photos, videos, or biometric data are recorded, stored, or sent off-device.
 
+### 2.7 File Import, Export, Share Intents & `.xveonbak` Backups
+When importing or exporting `.xveon` / `.xvn` profiles, `.ovpn` files, `.xveonbak` full backups, or custom audio files, the App accesses only the specific files you select via Android's document picker, `MediaStore` Downloads, or `VIEW`/`SEND` share intents—never broad storage scanning.
+- **`.xveonbak` Full Backups (`FullBackupManager`):** When exporting with encryption enabled and a custom password, backups are compressed with GZIP and encrypted using **PBKDF2-HMAC-SHA256 + AES-256-GCM**. If you enable encryption but leave the password blank, the App uses a built-in default obfuscation key; if you disable encryption, the backup is saved as plain JSON.
+- **`.xveon` / `.xvn` Configs (`XvnConfigManager`):** Creator-locked fields are encrypted/encoded inside the exported file or URI (`xveontunnel://`, `xveon://`, `xvn://`) with optional expiry timestamps and creator notes.
 
+### 2.8 Battery, Network State, Local Device Info & Launch Integrity Check
+- **Battery & Network Monitors:** Reads local `PowerManager`, `BatteryManager`, and `ConnectivityManager` state in memory for CPU Wakelock scheduling (including low-battery pause), Live Speed screen-off pause, RAM Saver, the `Network: <Type> | Local IP` header, and IP Hunter cellular IPv4 matching.
+- **Device & Version Info Dialog:** Displays local Android version, device model, ABI, and `Build.FINGERPRINT` inside a local dialog for diagnostics or manual copy—never transmitted.
+- **App Integrity Check (`AppRuntimeGuard`):** Runs once at app launch (~5–10ms, zero background polling) inspecting the local package name, APK signing certificate, and `/proc/self/maps` for dynamic hooking frameworks (e.g., Frida/Xposed/LSPosed) solely to prevent tampered builds from running. No integrity verdict or device fingerprint is sent over the network.
 
-## 3. External Network Connections
+---
 
-Apart from the VPN/tunnel servers and DNS endpoints you configure and connect to, the App initiates external HTTP/HTTPS requests only in the following userdriven or minimal maintenance scenarios:
+## 3. External Network Connections (Complete List)
 
-1. Xray Subscription Updates: When you add or refresh a subscription URL, the App sends a direct request to that URL to fetch your node list.
-2. InApp Update Check: To inform you when a newer version is released, the App performs a lightweight readonly GET request (at most once per day or when manually triggered via Check for Updates) to download a small public version manifest (<= 32 KB). This check sends standard HTTP headers only and does not transmit personal identifiers, device IDs, or profile data.
+Besides connecting to the VPN/SSH/Xray/SlowDNS/UDP/OVPN servers and DNS/DoH/DoT resolvers you configure, XVEON Tunnel Pro initiates external HTTP/HTTPS requests **only** in the following scenarios:
 
+1. **Ping / Handshake Test, Auto Ping & Tunnel Watchdog (`gstatic.com` / Destination Ping):**
+   - When you manually run **Ping / Handshake Test**, enable **Auto Ping**, or when the **silent traffic-driven watchdog** detects a stalled tunnel, the App performs a lightweight HTTP `HEAD`/`GET` probe (default `http://gstatic.com/generate_204`, with fallback to `http://connectivitycheck.gstatic.com/generate_204`, or the custom **Destination Ping** host/URL you configure, e.g., `www.google.com/generate_204`).
+   - Only standard probe headers (`User-Agent: XVEON-Ping`) are sent; no personal data or device identifiers are included.
+2. **Xray Subscription Updates:**
+   - When you add, manually refresh, or enable scheduled Auto-Update (`1h`, `6h`, `12h`, or `24h`) for an Xray subscription URL, the App sends an HTTP/HTTPS request (either Direct or through your active tunnel, per your setting) to that subscription server, including `If-None-Match` / `ETag` headers to avoid unnecessary re-downloads.
+3. **In-App Update Manifest Check (GitHub Raw):**
+   - At most **once per calendar day** when launched in the foreground (or whenever you manually tap **Check for Updates**), the App makes a read-only HTTPS `GET` request to fetch a small public version manifest (`<= 32 KB`) hosted on GitHub Raw to compare `versionCode`/`versionName` and display release notes.
+   - No device IDs, profiles, logs, or personal data are transmitted. If an update is available and you tap **Update**, your external system browser opens the APK download URL.
+4. **User-Tapped External Links (Support / Donate / Creator Credits):**
+   - Tapping optional **Donate / Support** buttons (`Ko-fi`, `QRIS`) or About/contact links opens external URLs or email/messaging apps via Android intents. The optional daily support reminder dialog is rendered purely from local app resources without making any network request.
 
+---
 
-## 4. Permissions and System Integrations
+## 4. Permissions & System Integrations
 
-XVEON Tunnel Pro requests only the permissions needed for its core functionality:
+| Permission / Component | Purpose |
+| :--- | :--- |
+| `BIND_VPN_SERVICE` | Creates the local Android TUN interface for VPN Mode and TUN-backed Anti-DPI Direct Mode. |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Connects to your configured servers/subscriptions, runs Ping/Watchdog probes, detects network type/local IP, and checks update manifests. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` | Keeps active tunnels running reliably in the background and shows connection status, duration, and live speed notifications. |
+| `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (Optional) | Implements your **CPU Wakelock** rules and allows requesting OS battery exemption so background tunnels are not killed while screen-off. |
+| `CAMERA` (Optional) | Scans configuration QR codes locally on-device. |
+| `BIND_QUICK_SETTINGS_TILE` (`XveonTileService`, Optional) | Lets you toggle your active tunnel profile directly from Android Quick Settings. |
+| `<queries>` (Launcher Apps, `moe.shizuku.privileged.api`, `VOICE_CONTROL_AIRPLANE_MODE`) | Powers the Per-App VPN Filter and detects Shizuku / Voice Airplane Mode availability locally. |
+| `BIND_VOICE_INTERACTION` (`XveonAssistantService` / `XveonAssistantSessionService`, Optional) | Enables zero-root Airplane Mode toggling via Android's Digital Assistant role for Command Reconnect, IP Hunter, and Auto IP Rotator—only when explicitly configured by you. |
+| Shizuku (`rikka.shizuku`) / Root (`su`) (Optional) | Executes on-device shell commands solely when explicitly selected by you for Command Reconnect, IP Hunter, Auto IP Rotator, Kernel TPROXY, or Root ShareNet tethering. |
 
-| Permission / Capability | Purpose |
-| : | : |
-| VPN Service (BIND_VPN_SERVICE) | Establishes the local encrypted TUN interface to route traffic through your selected tunnel. |
-| Internet & Network State | Connects to your configured servers, monitors connectivity changes, and supports Ping/Handshake tests and update checks. |
-| Foreground Service & Notifications | Keeps active VPN tunnels running reliably in the background and displays connection status, duration, and live speed notifications. |
-| Wake Lock & Battery Optimization Exemption (Optional) | Prevents the OS from terminating or throttling active tunnel sessions when the screen is off. |
-| Camera (Optional) | Scans QR codes to import tunnel profiles locally. |
-| Shizuku / Root / Digital Assistant Role (Optional) | Used strictly ondevice when explicitly enabled by you for Command Reconnect (Airplane Mode or Mobile Data toggle), IP Hunter, Kernel TPROXY, or ShareNet hotspot tethering. |
+---
 
+## 5. Third-Party Services & Data Sharing
 
+- We do **not** sell, rent, trade, or disclose your data to third parties.
+- Any remote VPN/SSH/Xray/OpenVPN/SlowDNS/proxy server, DNS/DoH/DoT provider, or Xray subscription host you connect to—as well as external links you open (such as GitHub, Ko-fi, QRIS, or `gstatic.com` during connectivity probes)—is operated independently under its own privacy practices.
 
-## 5. Data Sharing and Third Parties
+---
 
- We do not sell, rent, trade, or share your data with any third parties.
- Thirdparty servers you connect to (such as your SSH/VPS provider, Xray node operator, OpenVPN server, DNS provider, or subscription host) operate independently and are governed by their own privacy policies and terms.
+## 6. Your Control & Data Retention
 
+- **Edit or Delete Profiles:** Rename, edit, reset, deduplicate, or delete profiles and subscriptions at any time inside the App.
+- **Reset All Settings:** Use **Settings → Reset All Settings** to restore preferences to defaults without deleting your profiles.
+- **Complete Erasure:** Clearing App Data in Android System Settings or uninstalling XVEON Tunnel Pro permanently deletes all stored profiles, keys, data usage JSON totals, custom audio copies, and preferences.
 
-
-## 6. Data Retention and Your Control
-
-Because all data is stored locally on your device, you remain in full control at all times:
- Reset or Delete Profiles: You can edit, reset, or delete individual profiles at any time.
- Reset All Settings: Clears all app preferences back to defaults while preserving or removing profiles as chosen.
- Complete Removal: Clearing app data in Android System Settings or uninstalling XVEON Tunnel Pro permanently erases all stored profiles, keys, and preferences from your device.
-
-
+---
 
 ## 7. Children's Privacy
 
-XVEON Tunnel Pro is a generalpurpose network utility and is not directed to children under the age of 13 (or the applicable age of digital consent in your jurisdiction). We do not knowingly collect personal information from children.
+XVEON Tunnel Pro is a general-purpose network utility not directed at children under 13 (or the applicable age of digital consent in your jurisdiction), and does not knowingly collect personal information from children.
 
+---
 
+## 8. Changes to This Policy
 
-## 8. Changes to This Privacy Policy
+We may update this Privacy Policy to reflect new features or technical changes. Updates will be published on this page with a revised Effective Date.
 
-We may update this Privacy Policy from time to time to reflect app updates or legal requirements. Any changes will be posted on this page with an updated "Effective Date."
+---
 
+## 9. Contact
 
+If you have questions about this Privacy Policy or how XVEON Tunnel Pro handles data:
 
-## 9. Contact Us
-
-If you have any questions or concerns regarding this Privacy Policy or how XVEON Tunnel Pro operates, please contact the developer at:
-
- Developer / Publisher: Imam Nur Alim
- Email: exfrxnime@gmail.com
+- **Developer / Publisher:** Imam Nur Alim
+- **Email:** exfrxnime@gmail.com
